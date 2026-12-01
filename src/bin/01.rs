@@ -5,15 +5,9 @@ use std::collections::{BTreeMap, btree_map::Entry};
 use itertools::Itertools;
 
 pub fn parse(input: &str) -> Vec<(u32, u32)> {
-    let mut lines = input
+    input
         .lines()
-        .filter(|l| !l.is_empty())
         .map(|input: &str| input.parse::<u32>().unwrap())
-        .collect_vec();
-
-    lines.sort();
-    lines
-        .into_iter()
         .fold(BTreeMap::new(), |mut acc: BTreeMap<u32, u32>, key| {
             match acc.entry(key) {
                 Entry::Vacant(inner) => _ = inner.insert(1),
