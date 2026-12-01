@@ -7,9 +7,9 @@ pub mod runner;
 pub use day::*;
 
 mod day;
-mod readme_benchmarks;
+pub(crate) mod readme_benchmarks;
 mod run_multi;
-mod timings;
+pub(crate) mod timings;
 
 pub const ANSI_ITALIC: &str = "\x1b[3m";
 pub const ANSI_BOLD: &str = "\x1b[1m";

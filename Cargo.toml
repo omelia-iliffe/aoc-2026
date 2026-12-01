@@ -19,6 +19,13 @@ dhat-heap = ["dhat"]
 today = ["chrono"]
 test_lib = []
 
+[dev-dependencies]
+criterion = "0.8.2"
+
+[[bench]]
+name = "days"
+harness = false
+
 [dependencies]
 
 # Template dependencies

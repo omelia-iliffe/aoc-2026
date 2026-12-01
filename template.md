@@ -108,18 +108,14 @@ This runs all solutions sequentially and prints output to the command-line. Same
 # example: `cargo time 8 --store`
 cargo time <day> [--all] [--store]
 
-# output:
-# Day 08
-# ------
-# Part 1: 1 (39.0ns @ 10000 samples)
-# Part 2: 2 (39.0ns @ 10000 samples)
-#
+# output (criterion's per-bench report, then):
+# Day 08: part 1 39.0ns, part 2 39.0ns
 # Total (Run): 0.00ms
 #
 # Stored updated benchmarks.
 ```
 
-The `cargo time` command allows you to benchmark your code and store timings in the readme. Each part is warmed up for a short moment, then run repeatedly for about one second, or at least 10 times if slower.
+The `cargo time` command benchmarks your solutions with [criterion](https://github.com/bheisler/criterion.rs) and can store the median timings in the readme. Each part is warmed up for 3 seconds, then sampled 100 times over about 5 seconds.
 
 `cargo time` has three modes of execution:
 
@@ -129,7 +125,8 @@ The `cargo time` command allows you to benchmark your code and store timings in 
 
 By default, `cargo time` does not write to the readme. In order to do so, append the `--store` flag: `cargo time --store`.
 
-> Please note that these are not _scientific_ benchmarks, understand them as a fun approximation. 😉 Timings can vary between invocations, depending on what else your machine is doing.
+Under the hood this runs `cargo bench --bench days`, which you can also call directly, e.g. `cargo bench -- 08/` to bench day 8 or `cargo bench -- 08/part2` for a single part. Criterion compares each run against the previous one and writes HTML reports to `target/criterion/report/index.html`. The bench harness (`benches/days.rs`) picks up every `src/bin/NN.rs` automatically via `build.rs`; parts that return `None` or days without an input file are skipped.
+
 
 ### ➡️ Run all tests
 
