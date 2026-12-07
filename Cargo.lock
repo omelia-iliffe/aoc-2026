@@ -26,6 +26,7 @@ dependencies = [
  "dhat",
  "itertools 0.15.0",
  "pico-args",
+ "regex",
  "tinyjson",
 ]
 
