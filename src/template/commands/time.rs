@@ -39,6 +39,7 @@ pub fn handle(day: Option<Day>, run_all: bool, store: bool) {
 
     let status = Command::new("cargo")
         .args(["bench", "--quiet", "--bench", "days", "--", &filter])
+        .env("AOC_BENCH_DAYS", days_to_run.iter().join(","))
         .status()
         .expect("failed to run `cargo bench`");
     if !status.success() {

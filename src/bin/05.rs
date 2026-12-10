@@ -102,10 +102,10 @@ pub fn part_one(input: &str) -> Option<u64> {
         .unique_by(|(num, _)| *num)
         .collect_vec();
     result.sort_by_key(|(num, _)| *num);
-    for (num, buttons) in &result {
-        print!("{num}: ");
-        Button::format_vec(buttons);
-    }
+    // for (num, buttons) in &result {
+    // print!("{num}: ");
+    // Button::format_vec(buttons);
+    // }
 
     Some(result.iter().map(|(num, _)| *num as u64).sum::<u64>())
 }
