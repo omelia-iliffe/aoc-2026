@@ -1,4 +1,4 @@
-use std::fmt::Display;
+use std::{collections::HashSet, fmt::Display};
 
 use itertools::{Itertools, repeat_n};
 use nom::{
@@ -7,7 +7,7 @@ use nom::{
     bytes::complete::tag,
     character::{
         self, char,
-        complete::{alphanumeric1, digit1, space0},
+        complete::{digit1, space0},
     },
     combinator::map,
     multi::many1,
@@ -110,8 +110,44 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(result.iter().map(|(num, _)| *num as u64).sum::<u64>())
 }
 
+#[allow(unused)]
+fn print(sequences: &[Vec<Button>]) {
+    for buttons in sequences {
+        let num = Button::solve(buttons);
+        print!("{num:04}: ");
+        Button::format_vec(buttons);
+    }
+}
+
 pub fn part_two(input: &str) -> Option<u64> {
-    None
+    let b = parse_input(input);
+    let mut numbers: HashSet<u64> = HashSet::new();
+
+    let mut sequences = b.iter().cloned().map(|b| vec![b]).collect_vec();
+
+    loop {
+        sequences.retain(|buttons| {
+            let num = Button::solve(buttons);
+            if num >= 10_000 || num == 0 {
+                false
+            } else {
+                numbers.insert(num as u64)
+            }
+        });
+        sequences = sequences
+            .into_iter()
+            .flat_map(|buttons| {
+                b.iter().cloned().map(move |b| {
+                    let mut o = buttons.clone();
+                    o.push(b);
+                    o
+                })
+            })
+            .collect_vec();
+        if sequences.is_empty() {
+            return Some(numbers.iter().sum());
+        }
+    }
 }
 
 #[cfg(test)]
