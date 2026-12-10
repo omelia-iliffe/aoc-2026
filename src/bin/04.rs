@@ -1,4 +1,4 @@
-use std::{cmp::Reverse, ops::Not};
+use std::ops::Not;
 
 use itertools::{Itertools, repeat_n};
 use regex::Regex;
@@ -13,21 +13,21 @@ const B: u8 = b'b';
 const V: u8 = b'v';
 const Q: u8 = b'?';
 
-const ALL: &[u8] = &[b'?', R, O, Y, G, B, V];
+const ALL: &[u8] = &[Q, R, O, Y, G, B, V];
 
 fn test_chunk(chunk: &[u8], barcode: &str) -> bool {
     let chunk_repeated = chunk.repeat(barcode.len());
     let re = r"\b".to_string() + &barcode.replace("?", ".");
     let re = Regex::new(&re).unwrap();
     if re.is_match(str::from_utf8(&chunk_repeated).unwrap()) {
-        println!("found chunk {}", str::from_utf8(chunk).unwrap());
+        // println!("found chunk {}", str::from_utf8(chunk).unwrap());
         return true;
     }
     false
 }
 
-fn solve_barcode(barcode: &str) -> usize {
-    dbg!(barcode);
+fn solve_barcode(barcode: &str) -> String {
+    // dbg!(barcode);
     for chunk_idx in 1..barcode.len() + 1 {
         let chunk = barcode.as_bytes()[..chunk_idx].to_vec();
         if let v = chunk.iter().positions(|c| c == &Q).collect_vec()
@@ -43,14 +43,14 @@ fn solve_barcode(barcode: &str) -> usize {
                     chunk
                 })
             {
-                println!("{}", str::from_utf8(&chunk).unwrap());
+                // println!("{}", str::from_utf8(&chunk).unwrap());
                 if test_chunk(&chunk, barcode) {
-                    return chunk.len();
+                    return String::from_utf8_lossy_owned(chunk);
                 }
             }
         } else {
             if test_chunk(&chunk, barcode) {
-                return chunk.len();
+                return String::from_utf8_lossy_owned(chunk);
             }
         };
         // println!(
@@ -66,18 +66,20 @@ fn solve_barcode(barcode: &str) -> usize {
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let r: usize = input.lines().map(solve_barcode).sum();
+    let r: usize = input.lines().map(|l| solve_barcode(l).len()).sum();
 
     Some(r as u64)
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
     let input = input.replace("\n", "");
-    input
+    let results = input
         .as_bytes()
         .chunks(8)
-        .into_iter()
-        .for_each(|input| _ = solve_barcode(dbg!(str::from_utf8(input).unwrap())));
+        .map(|input| solve_barcode(str::from_utf8(input).unwrap()))
+        .collect_vec();
+
+    println!("{:?}", results);
 
     None
 }
@@ -93,13 +95,15 @@ mod tests {
             .lines()
             .zip([3, 2, 5, 4, 1, 1, 5, 3])
             .enumerate()
-            .for_each(|(idx, (input, result))| assert_eq!(solve_barcode(input), result, "{}", idx));
+            .for_each(|(idx, (input, result))| {
+                assert_eq!(solve_barcode(input).len(), result, "{}", idx)
+            });
     }
 
     #[test]
     fn test_part_two() {
         let result = part_two(
-            &"rro??
+            "rro??
 ?g
 ?g???
 ??r?????
@@ -117,7 +121,9 @@ b?g??
             "
             .trim(),
         );
-        panic!()
         // assert_eq!(result, Some(16));
     }
 }
+
+// rro???g "g?r?", "g", "?oyy?v", "b?gv", "?vyo", "ror", "r", "rr?v"]
+// rrovbrgogryybvro
